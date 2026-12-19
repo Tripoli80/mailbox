@@ -1,0 +1,31 @@
+name: mail
+services:
+  stalwart:
+    image: stalwartlabs/stalwart:v1.3.1
+    container_name: mail-stalwart
+    hostname: mail.example.com
+    init: true
+    restart: unless-stopped
+    env_file: stalwart.env
+    mem_limit: 2g
+    # IPv4 only on purpose: no AAAA/IPv6 PTR is published, and IPv4 DNAT keeps real client addresses.
+    ports:
+      - "0.0.0.0:25:25"      # SMTP from other servers
+      - "0.0.0.0:465:465"    # submission, implicit TLS
+      - "0.0.0.0:993:993"    # IMAPS
+      - "0.0.0.0:995:995"    # POP3S
+      - "127.0.0.1:8080:8080" # admin, webmail, JMAP: published by the host nginx
+    volumes:
+      - ./data/etc:/etc/stalwart
+      - ./data/lib:/var/lib/stalwart
+      - ./certs:/certs:ro
+    networks: [mail]
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+networks:
+  mail:
+    ipam:
+      config:
+        - subnet: 172.30.25.0/24
+          gateway: 172.30.25.1

@@ -1,0 +1,7 @@
+deploy/
+build/
+__pycache__/
+*.env
+*.key
+*credentials*
+.claude-flow/
